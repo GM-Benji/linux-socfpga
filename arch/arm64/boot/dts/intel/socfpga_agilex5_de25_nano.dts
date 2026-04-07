@@ -20,13 +20,31 @@
 			ramdisk_size=10000000 earlycon=uart8250,mmio32,0x10c02000,115200n8 \
 			panic=-1 rootfstype=ext3";
 	};
+	reserved-memory {
+        #address-cells = <2>;
+        #size-cells = <2>;
+        ranges;
 
+        vdev0buffer: vdev0buffer@A0000000 {
+            compatible = "shared-dma-pool";
+            reg = <0x0 0xA0000000 0x0 0x00100000>;
+            no-map;
+        };
+
+        rproc_fw: rproc-fw@A0100000 {
+            reg = <0x0 0xA0100000 0x0 0x00800000>;
+            no-map;
+        };
+    };
+	
 	leds {
 		compatible = "gpio-leds";
-
+		status = "okay";
 		hps0 {
 			label = "hps_led0";
 			gpios = <&portb 17 GPIO_ACTIVE_LOW>;
+			linux,default-trigger = "none";
+        	default-state = "off";
 		};
 
 	};
@@ -36,7 +54,14 @@
 		/* We expect the bootloader to fill in the reg */
 		reg = <0 0x80000000 0 0x80000000>;
 	};
+	pmu {
+        cpus = <&cpu0 &cpu2 &cpu3>;
+    };
 };
+// &cpu1 { // wylaczenie jednego rdzenia a55 na bare metal
+//     status = "disabled";
+// };
+/delete-node/ &cpu1;
 
 &gpio1 {
 	status = "okay";
